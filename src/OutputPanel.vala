@@ -167,7 +167,7 @@ public class Sound.OutputPanel : Gtk.Box {
         ca_context = CanberraGtk4.context_get ();
         var locale = Intl.setlocale (LocaleCategory.MESSAGES, null);
         ca_context.change_props (Canberra.PROP_APPLICATION_NAME, "Sound Settings",
-                                Canberra.PROP_APPLICATION_ID, "io.elementary.settings.sound",
+                                Canberra.PROP_APPLICATION_ID, "com.oculusdesktop.settings.sound",
                                 Canberra.PROP_APPLICATION_LANGUAGE, locale,
                                 null);
         ca_context.open ();

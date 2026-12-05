@@ -20,7 +20,7 @@ public class Sound.Plug : Switchboard.Plug {
         settings.set ("sound/input", "input");
         settings.set ("sound/output", "output");
         Object (category: Category.HARDWARE,
-                code_name: "io.elementary.settings.sound",
+                code_name: "com.oculusdesktop.settings.sound",
                 display_name: _("Sound"),
                 description: _("Change sound and microphone volume"),
                 icon: "multimedia-volume-control",

@@ -47,7 +47,7 @@ public class Sound.TestPopover : Gtk.Popover {
         });
 
         var icon_theme = Gtk.IconTheme.get_for_display (Gdk.Display.get_default ());
-        icon_theme.add_resource_path ("/io/elementary/settings/sound/icons/");
+        icon_theme.add_resource_path ("/com/oculusdesktop/settings/sound/icons/");
     }
 
     private void create_position_button (PulseAudio.ChannelPosition pa_position) {

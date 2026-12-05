@@ -1,7 +1,7 @@
 project(
-    'io.elementary.settings.sound',
+    'com.oculusdesktop.settings.sound',
     'vala', 'c',
-    version: '8.0.3',
+    version: '27.0',
     meson_version: '>= 0.58.0'
 )
 
