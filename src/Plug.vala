@@ -19,6 +19,8 @@ public class Sound.Plug : Switchboard.Plug {
         settings.set ("sound/applications", "applications");
         settings.set ("sound/input", "input");
         settings.set ("sound/output", "output");
+        settings.set ("sound/network", "network");
+        settings.set ("sound/enhance", "enhance");
         Object (category: Category.HARDWARE,
                 code_name: "com.oculusdesktop.settings.sound",
                 display_name: _("Sound"),
@@ -43,6 +45,8 @@ public class Sound.Plug : Switchboard.Plug {
             stack.add_titled (output_panel, "output", _("Output"));
             stack.add_titled (input_panel, "input", _("Input"));
             stack.add_titled (applications_panel, "applications", _("Applications"));
+            stack.add_titled (new NetworkPanel (), "network", _("Network"));
+            stack.add_titled (new EnhancePanel (), "enhance", _("Enhancements"));
 
             var stack_switcher = new Gtk.StackSwitcher () {
                 halign = Gtk.Align.CENTER,
@@ -105,6 +109,13 @@ public class Sound.Plug : Switchboard.Plug {
         search_results.set ("%s → %s → %s".printf (display_name, _("Input"), _("Volume")), "input");
         search_results.set ("%s → %s → %s".printf (display_name, _("Input"), _("Enable")), "input");
         search_results.set ("%s → %s".printf (display_name, _("Applications")), "applications");
+        search_results.set ("%s → %s".printf (display_name, _("Network")), "network");
+        search_results.set ("%s → %s → %s".printf (display_name, _("Network"), _("Share Audio")), "network");
+        search_results.set ("%s → %s → %s".printf (display_name, _("Network"), _("AirPlay")), "network");
+        search_results.set ("%s → %s".printf (display_name, _("Enhancements")), "enhance");
+        search_results.set ("%s → %s → %s".printf (display_name, _("Enhancements"), _("Equalizer")), "enhance");
+        search_results.set ("%s → %s → %s".printf (display_name, _("Enhancements"), _("Night mode")), "enhance");
+        search_results.set ("%s → %s → %s".printf (display_name, _("Enhancements"), _("Microphone")), "enhance");
         return search_results;
     }
 }

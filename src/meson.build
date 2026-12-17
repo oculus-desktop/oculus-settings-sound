@@ -8,6 +8,8 @@ plug_files = files(
     'Plug.vala',
     'OutputPanel.vala',
     'InputPanel.vala',
+    'NetworkPanel.vala',
+    'EnhancePanel.vala',
     'InputDeviceMonitor.vala',
     'DeviceRow.vala',
     'Device.vala'
@@ -29,6 +31,7 @@ shared_module(
         dependency('gtk4'),
         dependency('gtk4-x11'),
         dependency('libadwaita-1'),
+        dependency('json-glib-1.0'),
         dependency('libpulse'),
         dependency('libpulse-mainloop-glib'),
         dependency('libcanberra'),
