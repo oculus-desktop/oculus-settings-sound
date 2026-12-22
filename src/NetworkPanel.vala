@@ -30,6 +30,10 @@ private interface Sound.AudioNetworkRemote : Object {
     public abstract async string list_apps () throws Error;
     public abstract async void move_app (uint index, string tunnel_id) throws Error;
     public abstract async void move_app_back (uint index) throws Error;
+    public abstract string cast_devices { owned get; }
+    public abstract bool cast_show_now_playing { get; }
+    public abstract async void set_cast_show_now_playing (bool show) throws Error;
+    public abstract async void set_cast_track_timing (string device_id, double seconds) throws Error;
 }
 
 [DBus (name = "com.oculusdesktop.Tailscale1")]
@@ -497,6 +501,8 @@ private class Sound.SharingExtras : Gtk.Box {
     private Gtk.Switch airplay_send_switch;
     private Gtk.Switch airplay_receive_switch;
     private Gtk.Label airplay_note;
+    private Gtk.Switch cast_now_playing_switch;
+    private Gtk.ListBox cast_list;
     private string[] addresses = {};
     private bool loading = false;
 
@@ -571,6 +577,31 @@ private class Sound.SharingExtras : Gtk.Box {
         });
         receive_row.append (airplay_receive_switch);
 
+        cast_now_playing_switch = new Gtk.Switch () {
+            valign = CENTER
+        };
+        var cast_row = new Gtk.Box (HORIZONTAL, 12);
+        cast_row.append (new Gtk.Label (_("Show what is playing on the device")) {
+            xalign = 0,
+            hexpand = true
+        });
+        cast_row.append (cast_now_playing_switch);
+        var cast_note = new Gtk.Label (
+            _("Each song is sent to a Chromecast as its own item with its title, artist and cover, so the device shows the song it is playing. If your player announces a song a little before it is heard, delay the change for that device below.")
+        ) {
+            wrap = true,
+            xalign = 0
+        };
+        cast_note.add_css_class (Granite.CssClass.DIM);
+        cast_list = new Gtk.ListBox () {
+            selection_mode = NONE
+        };
+        cast_list.add_css_class ("rich-list");
+
+        append (new Granite.HeaderLabel (_("Casting")));
+        append (cast_row);
+        append (cast_note);
+        append (cast_list);
         append (new Granite.HeaderLabel (_("Local Network")));
         append (lan_top);
         append (lan_note);
@@ -601,6 +632,18 @@ private class Sound.SharingExtras : Gtk.Box {
         });
         airplay_send_switch.notify["active"].connect (apply_airplay);
         airplay_receive_switch.notify["active"].connect (apply_airplay);
+        cast_now_playing_switch.notify["active"].connect (() => {
+            if (!loading && panel.service != null) {
+                panel.service.set_cast_show_now_playing.begin (cast_now_playing_switch.active, (obj, res) => {
+                    try {
+                        panel.service.set_cast_show_now_playing.end (res);
+                    } catch (Error e) {
+                        DBusError.strip_remote_error (e);
+                        panel.show_message (e.message);
+                    }
+                });
+            }
+        });
     }
 
     private void apply_lan () {
@@ -702,6 +745,44 @@ private class Sound.SharingExtras : Gtk.Box {
             }
         } catch (Error e) {
             debug ("Devices: %s", e.message);
+        }
+
+        cast_now_playing_switch.active = service.cast_show_now_playing;
+        for (var row = cast_list.get_first_child (); row != null; row = cast_list.get_first_child ()) {
+            cast_list.remove (row);
+        }
+
+        try {
+            foreach (var element in Json.from_string (service.cast_devices).get_array ().get_elements ()) {
+                var device = element.get_object ();
+                var id = device.get_string_member_with_default ("id", "");
+                var line = new Gtk.Box (HORIZONTAL, 12) {
+                    margin_top = 3,
+                    margin_bottom = 3
+                };
+                line.append (new Gtk.Label (device.get_string_member_with_default ("name", id)) {
+                    xalign = 0,
+                    hexpand = true
+                });
+                var timing = new Gtk.SpinButton.with_range (0.0, 2.0, 0.1) {
+                    valign = CENTER,
+                    digits = 1,
+                    value = device.get_double_member_with_default ("timing", 0.0),
+                    tooltip_text = _("Seconds to wait before each song changes on the device. Raise it if your player announces a song before you hear it.")
+                };
+                timing.value_changed.connect (() => {
+                    if (!loading) {
+                        service.set_cast_track_timing.begin (id, timing.value);
+                    }
+                });
+                line.append (new Gtk.Label (_("Song change timing (s)")) {
+                    xalign = 1
+                });
+                line.append (timing);
+                cast_list.append (line);
+            }
+        } catch (Error e) {
+            debug ("Cast devices: %s", e.message);
         }
 
         loading = false;
