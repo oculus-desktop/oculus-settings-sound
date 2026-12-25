@@ -58,6 +58,8 @@ public class Sound.Device : GLib.Object {
     public float balance { get; set; default=0; }
     public PulseAudio.CVolume cvolume;
     public PulseAudio.ChannelMap channel_map;
+    /* A struct cannot be a GObject property, so changes to it are announced here */
+    public signal void channel_map_changed ();
     public Gee.LinkedList<PulseAudio.Operation> volume_operations;
 
     public Device (string id, uint32 card_index, string port_name) {
@@ -67,6 +69,19 @@ public class Sound.Device : GLib.Object {
     construct {
         volume_operations = new Gee.LinkedList<PulseAudio.Operation> ();
         profiles = new Gee.ArrayList<string> ();
+    }
+
+    public void set_channel_map (PulseAudio.ChannelMap map) {
+        // Only what really changed: the server is reported in full on every event
+        var changed = map.channels != channel_map.channels;
+        for (int i = 0; i < map.channels && !changed; i++) {
+            changed = map.map[i] != channel_map.map[i];
+        }
+
+        channel_map = map;
+        if (changed) {
+            channel_map_changed ();
+        }
     }
 
     public string get_nice_form_factor () {

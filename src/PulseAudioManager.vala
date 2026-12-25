@@ -506,7 +506,7 @@ public class Sound.PulseAudioManager : GLib.Object {
 
                     device.is_muted = (source.mute != 0);
                     device.cvolume = source.volume;
-                    device.channel_map = source.channel_map;
+                    device.set_channel_map (source.channel_map);
                     device.balance = source.volume.get_balance (source.channel_map);
                     forget_finished_operations (device);
 
@@ -581,7 +581,7 @@ public class Sound.PulseAudioManager : GLib.Object {
                     debug ("\t\t\tis_default: %s", device.is_default ? "true" : "false");
                     device.is_muted = (sink.mute != 0);
                     device.cvolume = sink.volume;
-                    device.channel_map = sink.channel_map;
+                    device.set_channel_map (sink.channel_map);
                     device.balance = sink.volume.get_balance (sink.channel_map);
                     forget_finished_operations (device);
 

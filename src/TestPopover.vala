@@ -94,13 +94,13 @@ public class Sound.TestPopover : Gtk.Popover {
 
     private void default_changed () {
         if (default_device != null) {
-            default_device.notify.disconnect (update_buttons);
+            default_device.channel_map_changed.disconnect (update_buttons);
             clear_buttons ();
         }
 
         unowned PulseAudioManager pam = PulseAudioManager.get_default ();
         default_device = pam.default_output;
-        default_device.notify["channel-map"].connect (update_buttons);
+        default_device.channel_map_changed.connect (update_buttons);
         add_buttons ();
     }
 

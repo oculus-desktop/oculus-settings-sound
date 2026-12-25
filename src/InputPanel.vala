@@ -126,7 +126,8 @@ public class Sound.InputPanel : Gtk.Box {
             if (default_device != null) {
                 device_monitor.set_device (default_device);
                 if (volume_switch.active == default_device.is_muted) {
-                    volume_switch.activate ();
+                    // Set, not activated: activating toggles it only after an animation, when we listen again
+                    volume_switch.active = !default_device.is_muted;
                 }
                 volume_scale.set_value (default_device.volume);
                 default_device.notify.connect (device_notify);
@@ -141,7 +142,8 @@ public class Sound.InputPanel : Gtk.Box {
         switch (pspec.get_name ()) {
             case "is-muted":
                 if (volume_switch.active == default_device.is_muted) {
-                    volume_switch.activate ();
+                    // Set, not activated: activating toggles it only after an animation, when we listen again
+                    volume_switch.active = !default_device.is_muted;
                 }
 
                 volume_scale.sensitive = !default_device.is_muted;

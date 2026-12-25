@@ -178,6 +178,10 @@ private static void devices () {
     Fake.sink (0, "alsa_out", 0, "analog-output-speaker", false, 20);
     Fake.event (SINK, CHANGE, 0);
     wait_for (() => volume.sensitive && enabled.active);
+    // Showing what the server said asks nothing of it in return, even once the switch has stopped moving
+    settle ();
+    said = (said ?? "") + Fake.take_calls ();
+    assert_false ("sink-mute" in said);
 
     // Input volume and mute
     var input_volume = nth<Gtk.Scale> (input);
@@ -193,6 +197,13 @@ private static void devices () {
     Fake.event (SOURCE, CHANGE, 1);
     wait_for (() => !input_volume.sensitive && Math.fabs (input_volume.get_value () - 10) < 1);
     assert_false (input_enabled.active);
+    forget_calls ();
+    Fake.source (1, "alsa_in", 0, "analog-input-mic", false, 10);
+    Fake.event (SOURCE, CHANGE, 1);
+    wait_for (() => input_volume.sensitive && input_enabled.active);
+    settle ();
+    said = (said ?? "") + Fake.take_calls ();
+    assert_false ("source-mute" in said);
 
     // The level meter records only while the Input tab is visible
     var level = nth<Gtk.LevelBar> (input);
@@ -239,6 +250,14 @@ private static void devices () {
     said = (said ?? "") + Fake.take_calls ();
     assert_false ("card-profile" in said);
     assert_false ("default-sink" in said);
+
+    // The buttons follow the speakers of the output, when the same one gets more of them
+    Fake.sink (0, "alsa_out", 0, "analog-output-headphones", false, 20, 6);
+    Fake.event (SINK, CHANGE, 0);
+    wait_for (() => all (popover, typeof (Sound.TestPopover.PositionButton)).length == 6);
+    Fake.sink (0, "alsa_out", 0, "analog-output-headphones", false, 20);
+    Fake.event (SINK, CHANGE, 0);
+    wait_for (() => all (popover, typeof (Sound.TestPopover.PositionButton)).length == 2);
 
     // The headset's better profile has to be chosen before it has a sink
     forget_calls ();
