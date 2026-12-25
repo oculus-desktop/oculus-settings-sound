@@ -112,11 +112,13 @@ public class Sound.TestPopover : Gtk.Popover {
     private void clear_buttons () {
         unowned var child = main_grid.get_first_child ();
         while (child != null) {
+            // Removing a widget forgets what follows it
+            unowned var next = child.get_next_sibling ();
             if (child is PositionButton) {
                 main_grid.remove (child);
             }
 
-            child = child.get_next_sibling ();
+            child = next;
         }
     }
 

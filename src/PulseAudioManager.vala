@@ -228,14 +228,15 @@ public class Sound.PulseAudioManager : GLib.Object {
             return;
         }
 
-        device.volume_operations.foreach ((operation) => {
-            if (operation.get_state () == PulseAudio.Operation.State.RUNNING) {
-                operation.cancel ();
+        var iter = device.volume_operations.iterator ();
+        while (iter.next ()) {
+            var pending = iter.get ();
+            if (pending.get_state () == PulseAudio.Operation.State.RUNNING) {
+                pending.cancel ();
             }
 
-            device.volume_operations.remove (operation);
-            return GLib.Source.CONTINUE;
-        });
+            iter.remove ();
+        }
 
         var cvol = device.cvolume;
         cvol.scale (double_to_volume (volume));
@@ -507,13 +508,7 @@ public class Sound.PulseAudioManager : GLib.Object {
                     device.cvolume = source.volume;
                     device.channel_map = source.channel_map;
                     device.balance = source.volume.get_balance (source.channel_map);
-                    device.volume_operations.foreach ((operation) => {
-                        if (operation.get_state () != PulseAudio.Operation.State.RUNNING) {
-                            device.volume_operations.remove (operation);
-                        }
-
-                        return GLib.Source.CONTINUE;
-                    });
+                    forget_finished_operations (device);
 
                     if (device.volume_operations.is_empty) {
                         device.volume = volume_to_double (source.volume.max ());
@@ -528,6 +523,16 @@ public class Sound.PulseAudioManager : GLib.Object {
                     device.source_index = -1;
                     device.is_default = false;
                 }
+            }
+        }
+    }
+
+    // Removing while walking the list with foreach skips entries, so walk it with an iterator
+    private static void forget_finished_operations (Device device) {
+        var iter = device.volume_operations.iterator ();
+        while (iter.next ()) {
+            if (iter.get ().get_state () != PulseAudio.Operation.State.RUNNING) {
+                iter.remove ();
             }
         }
     }
@@ -578,13 +583,7 @@ public class Sound.PulseAudioManager : GLib.Object {
                     device.cvolume = sink.volume;
                     device.channel_map = sink.channel_map;
                     device.balance = sink.volume.get_balance (sink.channel_map);
-                    device.volume_operations.foreach ((operation) => {
-                        if (operation.get_state () != PulseAudio.Operation.State.RUNNING) {
-                            device.volume_operations.remove (operation);
-                        }
-
-                        return GLib.Source.CONTINUE;
-                    });
+                    forget_finished_operations (device);
 
                     if (device.volume_operations.is_empty) {
                         device.volume = volume_to_double (sink.volume.max ());
@@ -923,9 +922,10 @@ public class Sound.PulseAudioManager : GLib.Object {
 
         cvol.set (app.channel_map.channels, PulseAudio.Volume.sw_from_linear (volume));
 
+        // The reply comes after this method's closure is freed, so the callback must not use its variables
         context.set_sink_input_volume (app.index, cvol, (c, success) => {
             if (success != 1) {
-                warning ("Failed to change volume of application '%s'.", app.name);
+                warning ("Failed to change volume of an application.");
             }
         });
     }
@@ -933,7 +933,7 @@ public class Sound.PulseAudioManager : GLib.Object {
     public void mute_application (App app, bool mute) {
         context.set_sink_input_mute (app.index, mute, (c, success) => {
             if (success != 1) {
-                warning ("Failed to mute application '%s'.", app.name);
+                warning ("Failed to mute an application.");
             }
         });
     }
