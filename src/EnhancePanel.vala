@@ -49,7 +49,6 @@ public class Sound.EnhancePanel : Gtk.Box {
     construct {
         orientation = VERTICAL;
         spacing = 18;
-        margin_bottom = 12;
 
         output_choice = new Gtk.DropDown (new Gtk.StringList ({}), null) {
             hexpand = true
@@ -125,9 +124,13 @@ public class Sound.EnhancePanel : Gtk.Box {
         mic_box.append (mic_note);
 
         combine_list = new Gtk.ListBox () {
-            selection_mode = NONE
+            selection_mode = NONE,
+            overflow = HIDDEN,
+            visible = false
         };
-        combine_list.add_css_class ("rich-list");
+        combine_list.add_css_class (Granite.STYLE_CLASS_RICH_LIST);
+        combine_list.add_css_class (Granite.STYLE_CLASS_CARD);
+        combine_list.add_css_class (Granite.STYLE_CLASS_ROUNDED);
         var combine_note = new Gtk.Label (_("Tick two or more outputs to play on all of them at once. Choose “All selected outputs” as the output.")) {
             wrap = true,
             xalign = 0
@@ -139,9 +142,13 @@ public class Sound.EnhancePanel : Gtk.Box {
         combine_box.append (combine_list);
 
         rule_list = new Gtk.ListBox () {
-            selection_mode = NONE
+            selection_mode = NONE,
+            overflow = HIDDEN,
+            visible = false
         };
-        rule_list.add_css_class ("rich-list");
+        rule_list.add_css_class (Granite.STYLE_CLASS_RICH_LIST);
+        rule_list.add_css_class (Granite.STYLE_CLASS_CARD);
+        rule_list.add_css_class (Granite.STYLE_CLASS_ROUNDED);
         var add_rule = new Gtk.Button.with_label (_("Add Rule"));
         var rules_note = new Gtk.Label (_("Switch the output by itself, then go back when the reason ends.")) {
             wrap = true,
@@ -161,17 +168,11 @@ public class Sound.EnhancePanel : Gtk.Box {
         };
         message.add_css_class (Granite.CssClass.DIM);
 
-        var content = new Gtk.Box (VERTICAL, 18);
-        content.append (sound_box);
-        content.append (mic_box);
-        content.append (combine_box);
-        content.append (rules_box);
-        content.append (message);
-        append (new Gtk.ScrolledWindow () {
-            child = content,
-            vexpand = true,
-            hscrollbar_policy = NEVER
-        });
+        append (sound_box);
+        append (mic_box);
+        append (combine_box);
+        append (rules_box);
+        append (message);
 
         output_choice.notify["selected"].connect (() => load_effects ());
         preset_choice.notify["selected"].connect (() => {
@@ -469,6 +470,8 @@ public class Sound.EnhancePanel : Gtk.Box {
             check.set_data<string> ("sink", name);
             combine_list.append (check);
         }
+
+        combine_list.visible = combine_list.get_first_child () != null;
     }
 
     private Json.Array read_rules () {
@@ -498,6 +501,7 @@ public class Sound.EnhancePanel : Gtk.Box {
         }
 
         var rules = read_rules ();
+        rule_list.visible = rules.get_length () > 0;
         var when_names = new Gtk.StringList ({ _("a connector is in use:"), _("an output appears:"), _("on the network:") });
         var sink_names = new string[outputs.get_length ()];
         for (uint i = 0; i < outputs.get_length (); i++) {

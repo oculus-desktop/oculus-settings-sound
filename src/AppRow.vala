@@ -23,7 +23,6 @@ public class Sound.AppRow : Gtk.Grid {
             ellipsize = END,
             xalign = 0
         };
-        app_name_label.add_css_class (Granite.STYLE_CLASS_H3_LABEL);
 
         media_name_label = new Gtk.Label ("") {
             ellipsize = END,

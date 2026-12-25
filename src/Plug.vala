@@ -6,7 +6,7 @@
  */
 
 public class Sound.Plug : Switchboard.Plug {
-    private Gtk.Box box;
+    private Adw.ToolbarView toolbarview;
     private Gtk.Stack stack;
     private InputPanel input_panel;
 
@@ -30,57 +30,76 @@ public class Sound.Plug : Switchboard.Plug {
     }
 
     public override Gtk.Widget get_widget () {
-        if (box == null) {
+        if (toolbarview == null) {
             var output_panel = new OutputPanel ();
             input_panel = new InputPanel ();
             var applications_panel = new ApplicationsPanel ();
 
             stack = new Gtk.Stack () {
                 hexpand = true,
-                vexpand = true,
-                margin_start = 12,
-                margin_end = 12,
-                margin_bottom = 12
+                vexpand = true
             };
-            stack.add_titled (output_panel, "output", _("Output"));
-            stack.add_titled (input_panel, "input", _("Input"));
-            stack.add_titled (applications_panel, "applications", _("Applications"));
-            stack.add_titled (new NetworkPanel (), "network", _("Network"));
-            stack.add_titled (new EnhancePanel (), "enhance", _("Enhancements"));
+            add_tab (output_panel, "output", _("Output"));
+            add_tab (input_panel, "input", _("Input"));
+            add_tab (applications_panel, "applications", _("Applications"));
+            add_tab (new NetworkPanel (), "network", _("Network"));
+            add_tab (new EnhancePanel (), "enhance", _("Enhancements"));
 
             var stack_switcher = new Gtk.StackSwitcher () {
-                halign = Gtk.Align.CENTER,
                 stack = stack
             };
-            ((Gtk.BoxLayout) stack_switcher.layout_manager).homogeneous = true;
 
-            var clamp = new Adw.Clamp () {
-                child = stack
-            };
+            var size_group = new Gtk.SizeGroup (HORIZONTAL);
+            unowned var switcher_child = stack_switcher.get_first_child ();
+            while (switcher_child != null) {
+                size_group.add_widget (switcher_child);
+                switcher_child = switcher_child.get_next_sibling ();
+            }
 
             var headerbar = new Adw.HeaderBar () {
                 title_widget = stack_switcher
             };
             headerbar.add_css_class (Granite.STYLE_CLASS_FLAT);
 
-            box = new Gtk.Box (VERTICAL, 0);
-            box.append (headerbar);
-            box.append (clamp);
+            toolbarview = new Adw.ToolbarView () {
+                content = stack
+            };
+            toolbarview.add_top_bar (headerbar);
 
             var pam = PulseAudioManager.get_default ();
             pam.start ();
 
             stack.notify["visible-child"].connect (() => {
-                input_panel.set_visibility (stack.visible_child == input_panel);
+                input_panel.set_visibility (stack.visible_child_name == "input");
             });
         }
 
-        return box;
+        return toolbarview;
+    }
+
+    // Each tab scrolls as a whole, at the same width and margins as the other tabbed plugs
+    private void add_tab (Gtk.Widget panel, string name, string title) {
+        panel.margin_top = 12;
+        panel.margin_end = 12;
+        panel.margin_bottom = 12;
+        panel.margin_start = 12;
+
+        var clamp = new Adw.Clamp () {
+            child = panel,
+            maximum_size = 600,
+            tightening_threshold = 600
+        };
+
+        var scrolled = new Gtk.ScrolledWindow () {
+            child = clamp,
+            hscrollbar_policy = NEVER
+        };
+
+        stack.add_titled (scrolled, name, title);
     }
 
     public override void shown () {
-        box.show ();
-        if (stack.visible_child == input_panel) {
+        if (stack.visible_child_name == "input") {
             input_panel.set_visibility (true);
         }
     }

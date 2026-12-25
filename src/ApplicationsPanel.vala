@@ -15,19 +15,13 @@ public class Sound.ApplicationsPanel : Gtk.Box {
 
         var list_box = new Gtk.ListBox () {
             selection_mode = NONE,
+            overflow = HIDDEN
         };
         list_box.bind_model (pulse_audio_manager.apps, widget_create_func);
         list_box.set_placeholder (placeholder);
         list_box.add_css_class (Granite.STYLE_CLASS_RICH_LIST);
-
-        var scrolled_window = new Gtk.ScrolledWindow () {
-            child = list_box,
-            vexpand = true
-        };
-
-        var frame = new Gtk.Frame (null) {
-            child = scrolled_window
-        };
+        list_box.add_css_class (Granite.STYLE_CLASS_CARD);
+        list_box.add_css_class (Granite.STYLE_CLASS_ROUNDED);
 
         var reset_button = new Gtk.Button.with_label (_("Reset all apps to default")) {
             halign = END
@@ -35,7 +29,7 @@ public class Sound.ApplicationsPanel : Gtk.Box {
 
         orientation = VERTICAL;
         spacing = 12;
-        append (frame);
+        append (list_box);
         append (reset_button);
 
         // TODO: Reset also non active applications

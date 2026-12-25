@@ -49,7 +49,7 @@ public class Sound.NetworkPanel : Gtk.Box {
     internal AudioNetworkRemote? service;
     private TailscaleRemote? tailscale;
     private Gtk.Switch share_switch;
-    private Gtk.Label share_status;
+    private Granite.HeaderLabel share_header;
     private Gtk.ListBox peer_list;
     private Gtk.Label message;
     private bool loading = false;
@@ -59,29 +59,17 @@ public class Sound.NetworkPanel : Gtk.Box {
     construct {
         orientation = VERTICAL;
         spacing = 18;
-        margin_bottom = 12;
 
         share_switch = new Gtk.Switch () {
             valign = CENTER
         };
-        share_status = new Gtk.Label ("") {
-            xalign = 0,
-            wrap = true
+        share_header = new Granite.HeaderLabel (_("Share this computer's audio")) {
+            hexpand = true,
+            mnemonic_widget = share_switch
         };
-        share_status.add_css_class (Granite.CssClass.DIM);
-
-        var share_label = new Gtk.Label (_("Share this computer's audio")) {
-            xalign = 0,
-            hexpand = true
-        };
-        var share_text = new Gtk.Box (VERTICAL, 3) {
-            hexpand = true
-        };
-        share_text.append (share_label);
-        share_text.append (share_status);
 
         var share_row = new Gtk.Box (HORIZONTAL, 12);
-        share_row.append (share_text);
+        share_row.append (share_header);
         share_row.append (share_switch);
 
         var share_note = new Gtk.Label (
@@ -104,28 +92,22 @@ public class Sound.NetworkPanel : Gtk.Box {
         message.add_css_class (Granite.CssClass.DIM);
 
         peer_list = new Gtk.ListBox () {
-            selection_mode = NONE
+            selection_mode = NONE,
+            overflow = HIDDEN
         };
-        peer_list.add_css_class ("rich-list");
+        peer_list.add_css_class (Granite.STYLE_CLASS_RICH_LIST);
+        peer_list.add_css_class (Granite.STYLE_CLASS_CARD);
+        peer_list.add_css_class (Granite.STYLE_CLASS_ROUNDED);
         var placeholder = new Granite.Placeholder (_("No Other Devices Online")) {
             description = _("Devices signed in to your Tailscale account appear here while they are on."),
             icon = new ThemedIcon ("network-workgroup-symbolic")
         };
         peer_list.set_placeholder (placeholder);
 
-        var frame = new Gtk.Frame (null) {
-            child = new Gtk.ScrolledWindow () {
-                child = peer_list,
-                vexpand = true,
-                min_content_height = 160
-            },
-            vexpand = true
-        };
-
         extras = new SharingExtras (this);
         append (share_box);
         append (new Granite.HeaderLabel (_("Your Devices")));
-        append (frame);
+        append (peer_list);
         append (message);
         append (extras);
 
@@ -176,16 +158,16 @@ public class Sound.NetworkPanel : Gtk.Box {
         string state = "";
         if (service == null || ((DBusProxy) service).get_name_owner () == null) {
             share_switch.sensitive = false;
-            share_status.label = _("The audio sharing service is not running.");
+            share_header.secondary_text = _("The audio sharing service is not running.");
         } else {
             share_switch.sensitive = true;
             share_switch.active = service.sharing;
             switch (service.status) {
-                case "": share_status.label = _("On. Your own devices can connect."); break;
-                case "no-tailscale": share_status.label = _("Waiting for Tailscale to connect."); break;
-                case "no-devices": share_status.label = _("On. None of your other devices are online yet."); break;
-                case "failed": share_status.label = _("The sound system would not share its audio."); break;
-                default: share_status.label = _("Off"); break;
+                case "": share_header.secondary_text = _("On. Your own devices can connect."); break;
+                case "no-tailscale": share_header.secondary_text = _("Waiting for Tailscale to connect."); break;
+                case "no-devices": share_header.secondary_text = _("On. None of your other devices are online yet."); break;
+                case "failed": share_header.secondary_text = _("The sound system would not share its audio."); break;
+                default: share_header.secondary_text = _("Off"); break;
             }
 
             try {
@@ -252,7 +234,6 @@ public class Sound.NetworkPanel : Gtk.Box {
                 xalign = 0,
                 hexpand = true
             };
-            name.add_css_class ("heading");
             var direct = peer.get_boolean_member_with_default ("direct", false);
             var how = new Gtk.Label (direct ? _("Direct connection") : _("Through a relay: expect more delay")) {
                 xalign = 0
@@ -527,9 +508,13 @@ private class Sound.SharingExtras : Gtk.Box {
         lan_note.add_css_class (Granite.CssClass.DIM);
 
         device_list = new Gtk.ListBox () {
-            selection_mode = NONE
+            selection_mode = NONE,
+            overflow = HIDDEN,
+            visible = false
         };
-        device_list.add_css_class ("rich-list");
+        device_list.add_css_class (Granite.STYLE_CLASS_RICH_LIST);
+        device_list.add_css_class (Granite.STYLE_CLASS_CARD);
+        device_list.add_css_class (Granite.STYLE_CLASS_ROUNDED);
         device_name = new Gtk.Entry () {
             placeholder_text = _("Name"),
             hexpand = true
@@ -594,9 +579,13 @@ private class Sound.SharingExtras : Gtk.Box {
         };
         cast_note.add_css_class (Granite.CssClass.DIM);
         cast_list = new Gtk.ListBox () {
-            selection_mode = NONE
+            selection_mode = NONE,
+            overflow = HIDDEN,
+            visible = false
         };
-        cast_list.add_css_class ("rich-list");
+        cast_list.add_css_class (Granite.STYLE_CLASS_RICH_LIST);
+        cast_list.add_css_class (Granite.STYLE_CLASS_CARD);
+        cast_list.add_css_class (Granite.STYLE_CLASS_ROUNDED);
 
         append (new Granite.HeaderLabel (_("Casting")));
         append (cast_row);
@@ -747,6 +736,8 @@ private class Sound.SharingExtras : Gtk.Box {
             debug ("Devices: %s", e.message);
         }
 
+        device_list.visible = device_list.get_first_child () != null;
+
         cast_now_playing_switch.active = service.cast_show_now_playing;
         for (var row = cast_list.get_first_child (); row != null; row = cast_list.get_first_child ()) {
             cast_list.remove (row);
@@ -784,6 +775,8 @@ private class Sound.SharingExtras : Gtk.Box {
         } catch (Error e) {
             debug ("Cast devices: %s", e.message);
         }
+
+        cast_list.visible = cast_list.get_first_child () != null;
 
         loading = false;
     }

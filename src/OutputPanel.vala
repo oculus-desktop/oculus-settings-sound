@@ -44,18 +44,12 @@ public class Sound.OutputPanel : Gtk.Box {
 
         devices_listbox = new Gtk.ListBox () {
             activate_on_single_click = true,
-            vexpand = true
+            overflow = HIDDEN
         };
         devices_listbox.set_placeholder (no_device_grid);
         devices_listbox.add_css_class (Granite.STYLE_CLASS_RICH_LIST);
-
-        var scrolled = new Gtk.ScrolledWindow () {
-            child = devices_listbox
-        };
-
-        var devices_frame = new Gtk.Frame (null) {
-            child = scrolled
-        };
+        devices_listbox.add_css_class (Granite.STYLE_CLASS_CARD);
+        devices_listbox.add_css_class (Granite.STYLE_CLASS_ROUNDED);
 
         var volume_label = new Granite.HeaderLabel (_("Volume"));
 
@@ -138,7 +132,7 @@ public class Sound.OutputPanel : Gtk.Box {
 
         orientation = VERTICAL;
         spacing = 18;
-        append (devices_frame);
+        append (devices_listbox);
         append (output_grid);
         append (alerts_box);
         append (screen_reader_box);
