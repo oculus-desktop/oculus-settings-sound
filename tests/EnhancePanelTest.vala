@@ -168,6 +168,9 @@ private static void says_when_the_service_is_missing () {
 }
 
 public static int main (string[] args) {
+    if (!PrivateBus.up ()) {
+        return 77;
+    }
     if (!Gtk.init_check ()) {
         return 77;
     }

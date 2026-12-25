@@ -802,7 +802,7 @@ private static void desktop_file_of_an_installed_app () throws Error {
 }
 
 public static int main (string[] args) {
-    if (Environment.get_variable ("DBUS_SESSION_BUS_ADDRESS") == null) {
+    if (!PrivateBus.up ()) {
         return 77;
     }
 

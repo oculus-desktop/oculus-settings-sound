@@ -22,13 +22,13 @@ test('device', executable(
 
 test('enhance-panel', executable(
     'test-enhance-panel',
-    'EnhancePanelTest.vala', src / 'EnhancePanel.vala',
+    'EnhancePanelTest.vala', 'PrivateBus.vala', src / 'EnhancePanel.vala',
     config_file,
     dependencies: test_deps,
     build_by_default: false,
 ))
 
-# The whole plug, with fakepulse.c in place of the sound server and stand-ins on the session bus
+# The whole plug, with fakepulse.c in place of the sound server and stand-ins on a private bus
 subdir('schemas')
 
 panels_env = environment()
@@ -41,7 +41,7 @@ panels_env.set('PULSE_SERVER', 'unix:/nonexistent')
 
 panels = executable(
     'test-panels',
-    'PanelsTest.vala', 'FakePulse.vala', 'fakepulse.c',
+    'PanelsTest.vala', 'PrivateBus.vala', 'FakePulse.vala', 'fakepulse.c',
     plug_files,
     config_file,
     plug_resources,
