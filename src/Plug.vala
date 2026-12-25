@@ -6,7 +6,7 @@
  */
 
 public class Sound.Plug : Switchboard.Plug {
-    private Adw.ToolbarView toolbarview;
+    private Marble.SettingsView view;
     private Gtk.Stack stack;
     private InputPanel input_panel;
 
@@ -30,41 +30,22 @@ public class Sound.Plug : Switchboard.Plug {
     }
 
     public override Gtk.Widget get_widget () {
-        if (toolbarview == null) {
+        if (view == null) {
             var output_panel = new OutputPanel ();
             input_panel = new InputPanel ();
             var applications_panel = new ApplicationsPanel ();
 
-            stack = new Gtk.Stack () {
-                hexpand = true,
-                vexpand = true
+            view = new Marble.SettingsView.for_navigation () {
+                searchable = false
             };
+            stack = view.stack;
+            stack.hexpand = true;
+            stack.vexpand = true;
             add_tab (output_panel, "output", _("Output"));
             add_tab (input_panel, "input", _("Input"));
             add_tab (applications_panel, "applications", _("Applications"));
             add_tab (new NetworkPanel (), "network", _("Network"));
             add_tab (new EnhancePanel (), "enhance", _("Enhancements"));
-
-            var stack_switcher = new Gtk.StackSwitcher () {
-                stack = stack
-            };
-
-            var size_group = new Gtk.SizeGroup (HORIZONTAL);
-            unowned var switcher_child = stack_switcher.get_first_child ();
-            while (switcher_child != null) {
-                size_group.add_widget (switcher_child);
-                switcher_child = switcher_child.get_next_sibling ();
-            }
-
-            var headerbar = new Adw.HeaderBar () {
-                title_widget = stack_switcher
-            };
-            headerbar.add_css_class (Granite.STYLE_CLASS_FLAT);
-
-            toolbarview = new Adw.ToolbarView () {
-                content = stack
-            };
-            toolbarview.add_top_bar (headerbar);
 
             var pam = PulseAudioManager.get_default ();
             pam.start ();
@@ -74,7 +55,7 @@ public class Sound.Plug : Switchboard.Plug {
             });
         }
 
-        return toolbarview;
+        return view;
     }
 
     // Each tab scrolls as a whole, at the same width and margins as the other tabbed plugs

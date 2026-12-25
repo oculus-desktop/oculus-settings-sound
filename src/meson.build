@@ -31,6 +31,8 @@ shared_module(
         dependency('gtk4'),
         dependency('gtk4-x11'),
         dependency('libadwaita-1'),
+        dependency('marble-7'),
+        dependency('marble-core-1'),  # for the types in Marble's vapi
         dependency('json-glib-1.0'),
         dependency('libpulse'),
         dependency('libpulse-mainloop-glib'),
