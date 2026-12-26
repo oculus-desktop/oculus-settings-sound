@@ -167,6 +167,56 @@ private static void says_when_the_service_is_missing () {
     wait_for (() => !panel.sensitive);
 }
 
+// The stand-in service, on a connection of its own that takes the name with it when it closes
+private class Fixture {
+    private unowned TestFunc body;
+    private DBusConnection? connection = null;
+
+    public Fixture (TestFunc body) {
+        this.body = body;
+    }
+
+    public void set_up () {
+        fake = new FakeEnhance ();
+        try {
+            connection = new DBusConnection.for_address_sync (
+                Environment.get_variable ("DBUS_SESSION_BUS_ADDRESS"),
+                DBusConnectionFlags.AUTHENTICATION_CLIENT | DBusConnectionFlags.MESSAGE_BUS_CONNECTION);
+            connection.register_object ("/com/oculusdesktop/AudioEnhance1", fake);
+            connection.call_sync ("org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus",
+                                  "RequestName", new Variant ("(su)", "com.oculusdesktop.AudioNetwork1", 0), null,
+                                  DBusCallFlags.NONE, -1);
+        } catch (Error e) {
+            error (e.message);
+        }
+    }
+
+    public void run () {
+        body ();
+    }
+
+    public void tear_down () {
+        if (connection == null) {
+            return;
+        }
+        try {
+            connection.close_sync ();
+        } catch (Error e) {
+            error (e.message);
+        }
+        connection = null;
+        fake = null;
+    }
+}
+
+private static GenericArray<Fixture> fixtures;
+
+private static void add (TestSuite suite, string name, TestFunc body) {
+    var fixture = new Fixture (body);
+    fixtures.add (fixture);
+    suite.add (new TestCase (name, fixture.set_up, (TestFixtureFunc) fixture.run, fixture.tear_down));
+}
+
 public static int main (string[] args) {
     if (!PrivateBus.up ()) {
         return 77;
@@ -179,26 +229,15 @@ public static int main (string[] args) {
     // Theme and portal warnings of a bare test session are not failures; criticals still are
     Log.set_always_fatal (LogLevelFlags.LEVEL_ERROR | LogLevelFlags.LEVEL_CRITICAL);
     Granite.init ();
-    // Before the service owns its name
+    // Without the service
     Test.add_func ("/enhance-panel/no-service", says_when_the_service_is_missing);
 
-    Test.add_func ("/enhance-panel/start-service", () => {
-        fake = new FakeEnhance ();
-        bool owned = false;
-        Bus.own_name (BusType.SESSION, "com.oculusdesktop.AudioNetwork1", BusNameOwnerFlags.NONE,
-                      (connection) => {
-                          try {
-                              connection.register_object ("/com/oculusdesktop/AudioEnhance1", fake);
-                          } catch (IOError e) {
-                              error (e.message);
-                          }
-                      },
-                      () => owned = true);
-        wait_for (() => owned);
-    });
-    Test.add_func ("/enhance-panel/shows-settings", shows_what_the_service_has);
-    Test.add_func ("/enhance-panel/combine", ticking_an_output_combines_them);
-    Test.add_func ("/enhance-panel/add-rule", adding_a_rule_saves_it);
-    Test.add_func ("/enhance-panel/band", moving_a_band_saves_custom_effects);
+    fixtures = new GenericArray<Fixture> ();
+    var suite = new TestSuite ("enhance-panel-service");
+    add (suite, "shows-settings", shows_what_the_service_has);
+    add (suite, "combine", ticking_an_output_combines_them);
+    add (suite, "add-rule", adding_a_rule_saves_it);
+    add (suite, "band", moving_a_band_saves_custom_effects);
+    TestSuite.get_root ().add_suite ((owned) suite);
     return Test.run ();
 }
