@@ -128,9 +128,9 @@ public class Sound.EnhancePanel : Gtk.Box {
             overflow = HIDDEN,
             visible = false
         };
-        combine_list.add_css_class (Granite.STYLE_CLASS_RICH_LIST);
-        combine_list.add_css_class (Granite.STYLE_CLASS_CARD);
-        combine_list.add_css_class (Granite.STYLE_CLASS_ROUNDED);
+        combine_list.add_css_class ("rich-list");
+        combine_list.add_css_class ("card");
+        combine_list.add_css_class ("rounded");
         var combine_note = new Gtk.Label (_("Tick two or more outputs to play on all of them at once. Choose “All selected outputs” as the output.")) {
             wrap = true,
             xalign = 0
@@ -146,9 +146,9 @@ public class Sound.EnhancePanel : Gtk.Box {
             overflow = HIDDEN,
             visible = false
         };
-        rule_list.add_css_class (Granite.STYLE_CLASS_RICH_LIST);
-        rule_list.add_css_class (Granite.STYLE_CLASS_CARD);
-        rule_list.add_css_class (Granite.STYLE_CLASS_ROUNDED);
+        rule_list.add_css_class ("rich-list");
+        rule_list.add_css_class ("card");
+        rule_list.add_css_class ("rounded");
         var add_rule = new Gtk.Button.with_label (_("Add Rule"));
         var rules_note = new Gtk.Label (_("Switch the output by itself, then go back when the reason ends.")) {
             wrap = true,

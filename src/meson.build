@@ -15,7 +15,7 @@ plug_files = files(
     'Device.vala'
 )
 
-switchboard_dep = dependency('switchboard-3')
+switchboard_dep = dependency('orbylissettings')
 switchboard_plugsdir = switchboard_dep.get_variable('plugsdir', pkgconfig_define: ['libdir', libdir])
 
 shared_module(
@@ -27,11 +27,11 @@ shared_module(
         dependency('glib-2.0'),
         dependency('gio-2.0'),
         dependency('gobject-2.0'),
-        dependency('granite-7'),
+        dependency('granite-9'),
         dependency('gtk4'),
         dependency('gtk4-x11'),
         dependency('libadwaita-1'),
-        dependency('marble-7'),
+        dependency('marble-9'),
         dependency('marble-core-1'),  # for the types in Marble's vapi
         dependency('json-glib-1.0'),
         dependency('libpulse'),

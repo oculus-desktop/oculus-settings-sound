@@ -28,8 +28,8 @@ public class Sound.AppRow : Gtk.Grid {
             ellipsize = END,
             xalign = 0
         };
-        media_name_label.add_css_class (Granite.STYLE_CLASS_DIM_LABEL);
-        media_name_label.add_css_class (Granite.STYLE_CLASS_SMALL_LABEL);
+        media_name_label.add_css_class ("dim-label");
+        media_name_label.add_css_class ("small-label");
 
         var label_box = new Gtk.Box (HORIZONTAL, 6);
         label_box.append (app_name_label);

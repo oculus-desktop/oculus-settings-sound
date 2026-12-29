@@ -12,7 +12,7 @@ You'll need the following dependencies:
 * libgranite-7-dev
 * libgtk-4-dev
 * libpulse-dev
-* libswitchboard-3-dev
+* liborbylissettings-dev
 * meson (>= 0.58.0)
 * valac
 

@@ -19,9 +19,9 @@ public class Sound.ApplicationsPanel : Gtk.Box {
         };
         list_box.bind_model (pulse_audio_manager.apps, widget_create_func);
         list_box.set_placeholder (placeholder);
-        list_box.add_css_class (Granite.STYLE_CLASS_RICH_LIST);
-        list_box.add_css_class (Granite.STYLE_CLASS_CARD);
-        list_box.add_css_class (Granite.STYLE_CLASS_ROUNDED);
+        list_box.add_css_class ("rich-list");
+        list_box.add_css_class ("card");
+        list_box.add_css_class ("rounded");
 
         var reset_button = new Gtk.Button.with_label (_("Reset all apps to default")) {
             halign = END

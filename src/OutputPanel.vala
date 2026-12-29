@@ -47,9 +47,9 @@ public class Sound.OutputPanel : Gtk.Box {
             overflow = HIDDEN
         };
         devices_listbox.set_placeholder (no_device_grid);
-        devices_listbox.add_css_class (Granite.STYLE_CLASS_RICH_LIST);
-        devices_listbox.add_css_class (Granite.STYLE_CLASS_CARD);
-        devices_listbox.add_css_class (Granite.STYLE_CLASS_ROUNDED);
+        devices_listbox.add_css_class ("rich-list");
+        devices_listbox.add_css_class ("card");
+        devices_listbox.add_css_class ("rounded");
 
         var volume_label = new Granite.HeaderLabel (_("Volume"));
 

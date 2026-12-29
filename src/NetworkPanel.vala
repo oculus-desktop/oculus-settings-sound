@@ -95,9 +95,9 @@ public class Sound.NetworkPanel : Gtk.Box {
             selection_mode = NONE,
             overflow = HIDDEN
         };
-        peer_list.add_css_class (Granite.STYLE_CLASS_RICH_LIST);
-        peer_list.add_css_class (Granite.STYLE_CLASS_CARD);
-        peer_list.add_css_class (Granite.STYLE_CLASS_ROUNDED);
+        peer_list.add_css_class ("rich-list");
+        peer_list.add_css_class ("card");
+        peer_list.add_css_class ("rounded");
         var placeholder = new Granite.Placeholder (_("No Other Devices Online")) {
             description = _("Devices signed in to your Tailscale account appear here while they are on."),
             icon = new ThemedIcon ("network-workgroup-symbolic")
@@ -512,9 +512,9 @@ private class Sound.SharingExtras : Gtk.Box {
             overflow = HIDDEN,
             visible = false
         };
-        device_list.add_css_class (Granite.STYLE_CLASS_RICH_LIST);
-        device_list.add_css_class (Granite.STYLE_CLASS_CARD);
-        device_list.add_css_class (Granite.STYLE_CLASS_ROUNDED);
+        device_list.add_css_class ("rich-list");
+        device_list.add_css_class ("card");
+        device_list.add_css_class ("rounded");
         device_name = new Gtk.Entry () {
             placeholder_text = _("Name"),
             hexpand = true
@@ -583,9 +583,9 @@ private class Sound.SharingExtras : Gtk.Box {
             overflow = HIDDEN,
             visible = false
         };
-        cast_list.add_css_class (Granite.STYLE_CLASS_RICH_LIST);
-        cast_list.add_css_class (Granite.STYLE_CLASS_CARD);
-        cast_list.add_css_class (Granite.STYLE_CLASS_ROUNDED);
+        cast_list.add_css_class ("rich-list");
+        cast_list.add_css_class ("card");
+        cast_list.add_css_class ("rounded");
 
         append (new Granite.HeaderLabel (_("Casting")));
         append (cast_row);

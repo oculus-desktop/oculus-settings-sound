@@ -47,8 +47,8 @@ public class Sound.DeviceRow : Gtk.ListBoxRow {
         var description_label = new Gtk.Label (device.description) {
             xalign = 0
         };
-        description_label.add_css_class (Granite.STYLE_CLASS_DIM_LABEL);
-        description_label.add_css_class (Granite.STYLE_CLASS_SMALL_LABEL);
+        description_label.add_css_class ("dim-label");
+        description_label.add_css_class ("small-label");
 
         var grid = new Gtk.Grid () {
             column_spacing = 12,

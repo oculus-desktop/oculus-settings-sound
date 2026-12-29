@@ -27,9 +27,9 @@ public class Sound.InputPanel : Gtk.Box {
             overflow = HIDDEN
         };
         devices_listbox.set_placeholder (no_device_grid);
-        devices_listbox.add_css_class (Granite.STYLE_CLASS_RICH_LIST);
-        devices_listbox.add_css_class (Granite.STYLE_CLASS_CARD);
-        devices_listbox.add_css_class (Granite.STYLE_CLASS_ROUNDED);
+        devices_listbox.add_css_class ("rich-list");
+        devices_listbox.add_css_class ("card");
+        devices_listbox.add_css_class ("rounded");
 
         devices_listbox.row_activated.connect ((row) => {
             pam.set_default_device.begin (((Sound.DeviceRow) row).device);

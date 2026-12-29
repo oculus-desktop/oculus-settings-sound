@@ -140,7 +140,7 @@ public class Sound.TestPopover : Gtk.Popover {
         }
 
         construct {
-            add_css_class (Granite.STYLE_CLASS_FLAT);
+            add_css_class ("flat");
 
             image = new Gtk.Image.from_icon_name (get_icon ()) {
                 pixel_size = 48
